@@ -50,6 +50,11 @@ namespace Loupedeck.ListeningModesPlugin
         // Throws `FileNotFoundException` if the resource file is not found.
         public static BitmapImage ReadImage(String resourceName) => PluginResources._assembly.ReadImage(PluginResources.FindFile(resourceName));
 
+        // Reads an action icon from the Icons folder. Icons are embedded, not packaged in "actionicons",
+        // because files in that folder take precedence over images that change with the state.
+        public static BitmapImage ReadIcon(String name) =>
+            BitmapImage.FromResource(PluginResources._assembly, $"Loupedeck.ListeningModesPlugin.Icons.{name}.svg");
+
         // Extracts the specified resource file to the given file path in the file system.
         // Throws `FileNotFoundException` if the resource file is not found, or a system exception if the output file cannot be written.
         public static void ExtractFile(String resourceName, String filePathName)

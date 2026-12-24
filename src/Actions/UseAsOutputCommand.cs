@@ -13,5 +13,8 @@ namespace Loupedeck.ListeningModesPlugin
 
         protected override String GetCommandDisplayName(String actionParameter, PluginImageSize imageSize) =>
             (AirPodsMonitor.IsOutput ? "✓ " : "") + "Listen on AirPods";
+
+        protected override BitmapImage GetCommandImage(String actionParameter, PluginImageSize imageSize) =>
+            PluginResources.ReadIcon(AirPodsMonitor.IsOutput ? "output-active" : "output");
     }
 }

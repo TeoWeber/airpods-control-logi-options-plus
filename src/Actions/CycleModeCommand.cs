@@ -5,7 +5,7 @@ namespace Loupedeck.ListeningModesPlugin
     public class CycleModeCommand : AirPodsCommand
     {
         public CycleModeCommand()
-            : base("Switch Listening Mode", "Switches between Noise Cancellation and Transparency")
+            : base("Switch Listening Mode", "Switches between the listening modes chosen in the AirPods settings")
         {
         }
 
@@ -20,5 +20,15 @@ namespace Loupedeck.ListeningModesPlugin
                 ListeningMode.Off => "Mode: Off",
                 _ => "Switch Listening Mode",
             };
+
+        protected override BitmapImage GetCommandImage(String actionParameter, PluginImageSize imageSize) =>
+            PluginResources.ReadIcon(AirPodsMonitor.Mode switch
+            {
+                ListeningMode.NoiseCancellation => "mode-anc",
+                ListeningMode.Transparency => "mode-transparency",
+                ListeningMode.Adaptive => "mode-adaptive",
+                ListeningMode.Off => "mode-off",
+                _ => "mode-unknown",
+            });
     }
 }

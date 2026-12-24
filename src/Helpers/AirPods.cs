@@ -23,14 +23,6 @@ namespace Loupedeck.ListeningModesPlugin
         private const String SupportSelector = "lsms";
         private const UInt32 TransportBluetooth = 0x626C7565; // blue
 
-        // Fixed on purpose: the cycle chosen in the macOS AirPods settings (ListeningModeConfigs) is only
-        // readable with an Apple entitlement. "lsms" is no substitute: it reports what the hardware
-        // supports, not what the user chose.
-        private static readonly ListeningMode[] CycleOrder =
-        {
-            ListeningMode.NoiseCancellation, ListeningMode.Transparency,
-        };
-
         // Prefers the pair in use as output, in case more than one is connected.
         public static UInt32? FindOutput()
         {
@@ -64,8 +56,10 @@ namespace Loupedeck.ListeningModesPlugin
             {
                 return false;
             }
-            var modes = CycleOrder.Where(m => Supports(id.Value, m)).ToArray();
-            return modes.Length > 0 && SetMode(modes[(Array.IndexOf(modes, GetMode()) + 1) % modes.Length]);
+            // Off is missing from the support mask, but being part of the user's cycle means it is allowed.
+            var modes = CycleSetting.Modes.Where(m => m == ListeningMode.Off || Supports(id.Value, m)).ToArray();
+            return modes.Length > 0 && CoreAudio.Write(id.Value, ModeSelector, CoreAudio.ScopeGlobal,
+                (UInt32)modes[(Array.IndexOf(modes, GetMode()) + 1) % modes.Length]);
         }
 
         public static Boolean IsOutput() =>

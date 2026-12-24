@@ -7,10 +7,12 @@ Independent project, not affiliated with or endorsed by Apple or Logitech. AirPo
 ## Actions
 
 - **Listening Mode**: Noise Cancellation, Adaptive or Transparency (one action each)
-- **Switch Listening Mode**: switches between Noise Cancellation and Transparency
+- **Switch Listening Mode**: switches between the modes chosen in the AirPods settings
 - **Mute Microphone**: mutes or unmutes the AirPods microphone
 - **Listen on AirPods**: makes the connected AirPods the sound output of the Mac
 - **Battery**: left, right and case; click to refresh
+
+Icons change with the state: current mode, muted microphone, active output and battery level.
 
 ## Requirements
 
@@ -34,10 +36,12 @@ The `.link` file points to `bin/Release`, so keep that folder while using a deve
 
 - Listening modes use `lstm` and `lsms`, CoreAudio properties that Apple does not document.
   A macOS update may remove them.
-- Switch Listening Mode does not follow the cycle chosen in the macOS settings, which regular apps
-  cannot read. To change it, edit `CycleOrder` in `src/Helpers/AirPods.cs`.
+- Switch Listening Mode follows the cycle chosen in the macOS AirPods settings. Regular apps cannot
+  read it directly, so the plugin takes it from the system log, where macOS writes it when AirPods
+  connect. It reads only those entries and sends nothing anywhere. This requires an administrator
+  account; otherwise, or until the value is found, it uses Noise Cancellation and Transparency.
 - Conversation Awareness is not included: Apple's API requires a private entitlement.
-- Off is not included: in testing, the AirPods rejected it and fell back to Transparency.
+- Off has no action of its own: AirPods reject it unless it is allowed in their settings.
 
 ## License
 

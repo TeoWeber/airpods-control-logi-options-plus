@@ -10,6 +10,7 @@ namespace Loupedeck.ListeningModesPlugin
         private Timer _timer;
         private Int32 _busy;
         private String _text = "Battery";
+        private String _icon = "battery-empty";
 
         public BatteryCommand()
             : base("Battery", "Shows the AirPods battery; click to refresh", "AirPods")
@@ -32,6 +33,29 @@ namespace Loupedeck.ListeningModesPlugin
 
         protected override String GetCommandDisplayName(String actionParameter, PluginImageSize imageSize) => this._text;
 
+        protected override BitmapImage GetCommandImage(String actionParameter, PluginImageSize imageSize) =>
+            PluginResources.ReadIcon(this._icon);
+
+        // Follows the earbud with the lowest charge.
+        private static String IconFor(params String[] levels)
+        {
+            var lowest = 101;
+            foreach (var level in levels)
+            {
+                if (Int32.TryParse(level.TrimEnd('%'), out var value) && value < lowest)
+                {
+                    lowest = value;
+                }
+            }
+            return lowest switch
+            {
+                > 100 or <= 10 => "battery-empty",
+                <= 35 => "battery-low",
+                <= 70 => "battery-medium",
+                _ => "battery-full",
+            };
+        }
+
         private void Update()
         {
             if (Interlocked.Exchange(ref this._busy, 1) == 1)
@@ -40,9 +64,16 @@ namespace Loupedeck.ListeningModesPlugin
             }
             try
             {
-                this._text = AirPods.ReadBattery() is var (left, right, box)
-                    ? $"L {left} R {right}{Environment.NewLine}Case {box}"
-                    : "No AirPods";
+                if (AirPods.ReadBattery() is var (left, right, box))
+                {
+                    this._text = $"L {left} R {right}{Environment.NewLine}Case {box}";
+                    this._icon = IconFor(left, right);
+                }
+                else
+                {
+                    this._text = "No AirPods";
+                    this._icon = "battery-empty";
+                }
                 this.ActionImageChanged();
                 PluginLog.Info("Battery refreshed");
             }

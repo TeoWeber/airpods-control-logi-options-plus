@@ -14,9 +14,12 @@ namespace Loupedeck.ListeningModesPlugin
         protected override String GetCommandDisplayName(String actionParameter, PluginImageSize imageSize) =>
             AirPodsMonitor.MicrophoneMuted switch
             {
-                true => "Microphone Muted",
+                true => "Unmute Microphone",
                 false => "Mute Microphone",
                 null => "Microphone",
             };
+
+        protected override BitmapImage GetCommandImage(String actionParameter, PluginImageSize imageSize) =>
+            PluginResources.ReadIcon(AirPodsMonitor.MicrophoneMuted == true ? "mic-muted" : "mic-on");
     }
 }
