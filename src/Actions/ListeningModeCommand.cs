@@ -1,0 +1,46 @@
+namespace Loupedeck.ListeningModesPlugin
+{
+    using System;
+    using System.Collections.Generic;
+
+    // One action per listening mode.
+    public class ListeningModeCommand : AirPodsCommand
+    {
+        internal static readonly Dictionary<String, (ListeningMode Mode, String Name)> Modes = new()
+        {
+            ["anc"] = (ListeningMode.NoiseCancellation, "Noise Cancellation"),
+            ["adaptive"] = (ListeningMode.Adaptive, "Adaptive"),
+            ["transparency"] = (ListeningMode.Transparency, "Transparency"),
+        };
+
+        public ListeningModeCommand()
+            : base()
+        {
+            foreach (var (key, value) in Modes)
+            {
+                this.AddParameter(key, value.Name, "Listening Mode");
+            }
+        }
+
+        protected override void Redraw()
+        {
+            foreach (var key in Modes.Keys)
+            {
+                this.ActionImageChanged(key);
+            }
+        }
+
+        protected override void RunCommand(String actionParameter)
+        {
+            if (actionParameter != null && Modes.TryGetValue(actionParameter, out var m))
+            {
+                Report(m.Name, AirPods.SetMode(m.Mode));
+            }
+        }
+
+        protected override String GetCommandDisplayName(String actionParameter, PluginImageSize imageSize) =>
+            actionParameter != null && Modes.TryGetValue(actionParameter, out var m)
+                ? (AirPodsMonitor.Mode == m.Mode ? "✓ " : "") + m.Name
+                : "Listening Mode";
+    }
+}

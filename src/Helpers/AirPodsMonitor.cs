@@ -1,0 +1,47 @@
+namespace Loupedeck.ListeningModesPlugin
+{
+    using System;
+    using System.Threading;
+
+    // Polls the state. Reads come from CoreAudio's local cache, so they are cheap.
+    internal static class AirPodsMonitor
+    {
+        private static readonly Object Gate = new();
+        private static Timer _timer;
+
+        public static event Action Changed;
+
+        public static ListeningMode Mode { get; private set; }
+        public static Boolean? MicrophoneMuted { get; private set; }
+        public static Boolean IsOutput { get; private set; }
+
+        public static void Start() => _timer = new Timer(_ => Refresh(), null, 0, 2000);
+
+        public static void Stop()
+        {
+            _timer?.Dispose();
+            _timer = null;
+        }
+
+        public static void Refresh()
+        {
+            try
+            {
+                lock (Gate)
+                {
+                    var (mode, muted, output) = (AirPods.GetMode(), AirPods.IsMicrophoneMuted(), AirPods.IsOutput());
+                    if (mode == Mode && muted == MicrophoneMuted && output == IsOutput)
+                    {
+                        return;
+                    }
+                    (Mode, MicrophoneMuted, IsOutput) = (mode, muted, output);
+                }
+                Changed?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                PluginLog.Error(ex, "Could not read the AirPods state");
+            }
+        }
+    }
+}
