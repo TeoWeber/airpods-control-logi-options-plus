@@ -1,52 +1,47 @@
 namespace Loupedeck.ListeningModesPlugin
 {
     using System;
-    using System.Linq;
+    using System.Collections.Generic;
 
-    // Switches between the modes selected by the user when assigning the action.
-    public class CycleModeCommand : ActionEditorCommand
+    // One action per combination of modes, so that each user can pick a cycle.
+    // Not an ActionEditorCommand with checkboxes: its icon did not follow the state on the Actions Ring.
+    public class CycleModeCommand : AirPodsCommand
     {
-        private static readonly (String Control, String Label, ListeningMode Mode, Boolean Default)[] Options =
+        private const String DefaultCycle = "anc-transparency";
+
+        private static readonly Dictionary<String, (String Name, ListeningMode[] Modes)> Cycles = new()
         {
-            ("NoiseCancellation", "Noise Cancellation", ListeningMode.NoiseCancellation, true),
-            ("Adaptive", "Adaptive", ListeningMode.Adaptive, false),
-            ("Transparency", "Transparency", ListeningMode.Transparency, true),
+            [DefaultCycle] = ("ANC / Transparency", new[] { ListeningMode.NoiseCancellation, ListeningMode.Transparency }),
+            ["anc-adaptive"] = ("ANC / Adaptive", new[] { ListeningMode.NoiseCancellation, ListeningMode.Adaptive }),
+            ["adaptive-transparency"] = ("Adaptive / Transparency", new[] { ListeningMode.Adaptive, ListeningMode.Transparency }),
+            ["all"] = ("ANC / Adaptive / Transparency", new[] { ListeningMode.NoiseCancellation, ListeningMode.Adaptive, ListeningMode.Transparency }),
         };
 
         public CycleModeCommand()
+            : base()
         {
-            this.Name = this.GetType().FullName;
-            this.DisplayName = "Switch Listening Mode";
-            this.Description = "Switches between the listening modes you select";
-            this.GroupName = "AirPods";
-
-            foreach (var option in Options)
+            foreach (var (key, value) in Cycles)
             {
-                this.ActionEditor.AddControlEx(new ActionEditorCheckbox(option.Control, option.Label).SetDefaultValue(option.Default));
+                this.AddParameter(key, value.Name, "Switch Listening Mode");
             }
         }
 
-        protected override Boolean OnLoad()
+        protected override void Redraw()
         {
-            AirPodsMonitor.Changed += this.ActionImageChanged;
-            return true;
+            this.ActionImageChanged();
+            foreach (var key in Cycles.Keys)
+            {
+                this.ActionImageChanged(key);
+            }
         }
 
-        protected override Boolean OnUnload()
+        protected override void RunCommand(String actionParameter)
         {
-            AirPodsMonitor.Changed -= this.ActionImageChanged;
-            return true;
+            var (name, modes) = actionParameter != null && Cycles.TryGetValue(actionParameter, out var cycle) ? cycle : Cycles[DefaultCycle];
+            AirPodsMonitor.Report($"Switch mode ({name})", AirPods.CycleMode(modes));
         }
 
-        protected override Boolean RunCommand(ActionEditorActionParameters actionParameters)
-        {
-            var modes = Options.Where(o => actionParameters.GetBoolean(o.Control, o.Default)).Select(o => o.Mode).ToArray();
-            var ok = AirPods.CycleMode(modes);
-            AirPodsMonitor.Report($"Switch mode ({String.Join(", ", modes)})", ok);
-            return ok;
-        }
-
-        protected override String GetCommandDisplayName(ActionEditorActionParameters actionParameters) =>
+        protected override String GetCommandDisplayName(String actionParameter, PluginImageSize imageSize) =>
             AirPodsMonitor.Mode switch
             {
                 ListeningMode.NoiseCancellation => "Mode: ANC",
@@ -56,7 +51,7 @@ namespace Loupedeck.ListeningModesPlugin
                 _ => "Switch Listening Mode",
             };
 
-        protected override BitmapImage GetCommandImage(ActionEditorActionParameters actionParameters, Int32 imageWidth, Int32 imageHeight) =>
+        protected override BitmapImage GetCommandImage(String actionParameter, PluginImageSize imageSize) =>
             PluginResources.ReadIcon(AirPodsMonitor.Mode switch
             {
                 ListeningMode.NoiseCancellation => "mode-anc",

@@ -8,7 +8,7 @@ Independent project, not affiliated with or endorsed by Apple or Logitech. AirPo
 ## Actions
 
 - **Listening Mode**: Noise Cancellation, Adaptive or Transparency (one action each)
-- **Switch Listening Mode**: switches between the modes you select when assigning it
+- **Switch Listening Mode**: switches between the modes of the cycle you pick (ANC / Transparency, ANC / Adaptive, Adaptive / Transparency or all three)
 - **Mute Microphone**: mutes or unmutes the AirPods microphone
 - **Listen on AirPods**: makes the connected AirPods the sound output of the Mac
 - **Battery**: left, right and case; click to refresh
@@ -29,8 +29,8 @@ Icons change with the state: current mode, muted microphone, active output and b
 
 ## FAQ
 
-**How do I choose the modes for Switch Listening Mode?** Select them in the action options when you add
-it to the ring. The default is Noise Cancellation and Transparency.
+**How do I choose the modes for Switch Listening Mode?** Each combination is a separate action in
+the Switch Listening Mode group. Add the one you want to the ring.
 
 **An action does nothing.** Check that the AirPods are connected to this Mac and that the model has that mode.
 
@@ -56,7 +56,7 @@ The `.link` file points to `bin/Release`, so keep that folder while using a deve
 - Listening modes use `lstm` and `lsms`, CoreAudio properties that Apple does not document.
   A macOS update may remove them.
 - Switch Listening Mode does not follow the cycle chosen in the macOS AirPods settings, which regular
-  apps cannot read. Select the modes in the action itself.
+  apps cannot read. Pick the matching action instead.
 - Conversation Awareness is not included: Apple's API requires a private entitlement.
 - Off is not included: AirPods reject it unless it is allowed in their settings.
 
