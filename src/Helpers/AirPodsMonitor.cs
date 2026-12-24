@@ -23,6 +23,20 @@ namespace Loupedeck.ListeningModesPlugin
             _timer = null;
         }
 
+        // Logs the result of an action and shows the new state right away.
+        public static void Report(String action, Boolean ok)
+        {
+            if (ok)
+            {
+                PluginLog.Info($"{action}: ok");
+            }
+            else
+            {
+                PluginLog.Warning($"{action}: failed (AirPods not connected or feature not supported)");
+            }
+            Refresh();
+        }
+
         public static void Refresh()
         {
             try

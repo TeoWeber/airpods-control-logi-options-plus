@@ -49,17 +49,16 @@ namespace Loupedeck.ListeningModesPlugin
                 && CoreAudio.Write(id.Value, ModeSelector, CoreAudio.ScopeGlobal, (UInt32)mode);
         }
 
-        public static Boolean CycleMode()
+        // Goes to the next of the given modes, or to the first one if the current mode is not among them.
+        public static Boolean CycleMode(ListeningMode[] cycle)
         {
             var id = FindOutput();
             if (!id.HasValue)
             {
                 return false;
             }
-            // Off is missing from the support mask, but being part of the user's cycle means it is allowed.
-            var modes = CycleSetting.Modes.Where(m => m == ListeningMode.Off || Supports(id.Value, m)).ToArray();
-            return modes.Length > 0 && CoreAudio.Write(id.Value, ModeSelector, CoreAudio.ScopeGlobal,
-                (UInt32)modes[(Array.IndexOf(modes, GetMode()) + 1) % modes.Length]);
+            var modes = cycle.Where(m => Supports(id.Value, m)).ToArray();
+            return modes.Length > 0 && SetMode(modes[(Array.IndexOf(modes, GetMode()) + 1) % modes.Length]);
         }
 
         public static Boolean IsOutput() =>

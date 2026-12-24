@@ -8,7 +8,7 @@ Independent project, not affiliated with or endorsed by Apple or Logitech. AirPo
 ## Actions
 
 - **Listening Mode**: Noise Cancellation, Adaptive or Transparency (one action each)
-- **Switch Listening Mode**: switches between the modes chosen in the AirPods settings
+- **Switch Listening Mode**: switches between the modes you select when assigning it
 - **Mute Microphone**: mutes or unmutes the AirPods microphone
 - **Listen on AirPods**: makes the connected AirPods the sound output of the Mac
 - **Battery**: left, right and case; click to refresh
@@ -17,8 +17,26 @@ Icons change with the state: current mode, muted microphone, active output and b
 
 ## Requirements
 
+- A Logitech device that supports the Actions Ring
 - macOS and Logi Options+ with Logi Plugin Service 6.4 or later
 - AirPods with listening modes. Tested only with AirPods Pro 3 on macOS 27.2
+
+## Install
+
+1. Double-click the `.lplug4` file and confirm the installation.
+2. In Logi Options+, open the Actions Ring customization and find **Listening Modes for AirPods**.
+3. Drag the actions you want to the ring.
+
+## FAQ
+
+**How do I choose the modes for Switch Listening Mode?** Select them in the action options when you add
+it to the ring. The default is Noise Cancellation and Transparency.
+
+**An action does nothing.** Check that the AirPods are connected to this Mac and that the model has that mode.
+
+**Does it work on Windows?** No, only on macOS.
+
+**Does it collect data?** No. It reads the AirPods state locally and sends nothing anywhere.
 
 ## Build
 
@@ -37,12 +55,10 @@ The `.link` file points to `bin/Release`, so keep that folder while using a deve
 
 - Listening modes use `lstm` and `lsms`, CoreAudio properties that Apple does not document.
   A macOS update may remove them.
-- Switch Listening Mode follows the cycle chosen in the macOS AirPods settings. Regular apps cannot
-  read it directly, so the plugin takes it from the system log, where macOS writes it when AirPods
-  connect. It reads only those entries and sends nothing anywhere. This requires an administrator
-  account; otherwise, or until the value is found, it uses Noise Cancellation and Transparency.
+- Switch Listening Mode does not follow the cycle chosen in the macOS AirPods settings, which regular
+  apps cannot read. Select the modes in the action itself.
 - Conversation Awareness is not included: Apple's API requires a private entitlement.
-- Off has no action of its own: AirPods reject it unless it is allowed in their settings.
+- Off is not included: AirPods reject it unless it is allowed in their settings.
 
 ## License
 

@@ -28,18 +28,5 @@ namespace Loupedeck.ListeningModesPlugin
         }
 
         protected virtual void Redraw() => this.ActionImageChanged();
-
-        protected static void Report(String action, Boolean ok)
-        {
-            if (ok)
-            {
-                PluginLog.Info($"{action}: ok");
-            }
-            else
-            {
-                PluginLog.Warning($"{action}: failed (AirPods not connected or feature not supported)");
-            }
-            AirPodsMonitor.Refresh();
-        }
     }
 }

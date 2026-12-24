@@ -34,7 +34,7 @@ namespace Loupedeck.ListeningModesPlugin
         {
             if (actionParameter != null && Modes.TryGetValue(actionParameter, out var m))
             {
-                Report(m.Name, AirPods.SetMode(m.Mode));
+                AirPodsMonitor.Report(m.Name, AirPods.SetMode(m.Mode));
             }
         }
 

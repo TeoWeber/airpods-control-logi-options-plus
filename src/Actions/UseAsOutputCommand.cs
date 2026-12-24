@@ -9,7 +9,7 @@ namespace Loupedeck.ListeningModesPlugin
         {
         }
 
-        protected override void RunCommand(String actionParameter) => Report("Listen on AirPods", AirPods.UseAsOutput());
+        protected override void RunCommand(String actionParameter) => AirPodsMonitor.Report("Listen on AirPods", AirPods.UseAsOutput());
 
         protected override String GetCommandDisplayName(String actionParameter, PluginImageSize imageSize) =>
             (AirPodsMonitor.IsOutput ? "✓ " : "") + "Listen on AirPods";
