@@ -1,6 +1,7 @@
-# Listening Modes for AirPods
+# AirPods Control for Logi Options+
 
 A Logi Options+ plugin for macOS that controls AirPods from the Actions Ring.
+In Logi Options+ it appears as **Listening Modes for AirPods**.
 
 Independent project, not affiliated with or endorsed by Apple or Logitech. AirPods is a trademark of Apple Inc.
 
