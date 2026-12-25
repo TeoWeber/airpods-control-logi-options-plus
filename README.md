@@ -20,7 +20,19 @@ Without AirPods connected, every action shows headphones with an X.
 
 - A Logitech device that supports the Actions Ring
 - macOS and Logi Options+ with Logi Plugin Service 6.4 or later
-- AirPods with listening modes. Tested only with AirPods Pro 3 on macOS 27.2
+- AirPods. **Tested only with AirPods Pro 3 on macOS 27.2**
+
+## Models
+
+The plugin asks macOS what the connected AirPods support. Except for AirPods Pro 3, this is what to
+expect, not a test result. Reports about other models are welcome in the issues.
+
+| Model | Listening modes | Microphone, output and battery |
+|---|---|---|
+| AirPods Pro 3 | All (tested) | Yes (tested) |
+| AirPods Pro 2, AirPods 4 with ANC | All | Yes |
+| AirPods Pro 1, AirPods Max | Noise Cancellation and Transparency | Yes |
+| Other AirPods | None | Yes |
 
 ## Install
 

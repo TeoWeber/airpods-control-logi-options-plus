@@ -57,7 +57,7 @@ namespace Loupedeck.ListeningModesPlugin
             var lowest = 101;
             foreach (var level in levels)
             {
-                if (Int32.TryParse(level.TrimEnd('%'), out var value) && value < lowest)
+                if (level != null && Int32.TryParse(level.TrimEnd('%'), out var value) && value < lowest)
                 {
                     lowest = value;
                 }
@@ -79,14 +79,14 @@ namespace Loupedeck.ListeningModesPlugin
             }
             try
             {
-                if (AirPods.ReadBattery() is var (left, right, box))
+                if (AirPods.ReadBattery() is Battery battery)
                 {
-                    this._text = $"L {left} R {right}{Environment.NewLine}Case {box}";
-                    this._icon = IconFor(left, right);
+                    this._text = battery.ToString();
+                    this._icon = IconFor(battery.Left, battery.Right, battery.Main);
                 }
                 else
                 {
-                    this._text = "No AirPods";
+                    this._text = "Battery unknown";
                     this._icon = "battery-empty";
                 }
                 this.ActionImageChanged();

@@ -75,6 +75,12 @@ namespace Loupedeck.ListeningModesPlugin
             return AudioObjectSetPropertyData(id, ref a, 0, IntPtr.Zero, 4, ref value) == 0;
         }
 
+        public static Boolean HasOutput(UInt32 id)
+        {
+            var a = Make("stm#", Code("outp"));
+            return AudioObjectGetPropertyDataSize(id, ref a, 0, IntPtr.Zero, out var size) == 0 && size > 0;
+        }
+
         public static UInt32[] Devices()
         {
             var a = Make("dev#", ScopeGlobal);

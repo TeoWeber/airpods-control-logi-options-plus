@@ -38,7 +38,7 @@ namespace Loupedeck.ListeningModesPlugin
         protected override void RunCommand(String actionParameter)
         {
             var (name, modes) = actionParameter != null && Cycles.TryGetValue(actionParameter, out var cycle) ? cycle : Cycles[DefaultCycle];
-            ReportMode($"Switch mode ({name})", AirPods.CycleMode(modes));
+            ReportMode($"Switch mode ({name})", AirPods.CycleMode(modes), modes);
         }
 
         protected override String GetCommandDisplayName(String actionParameter, PluginImageSize imageSize) =>

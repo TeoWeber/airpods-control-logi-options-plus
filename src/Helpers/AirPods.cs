@@ -14,19 +14,33 @@ namespace Loupedeck.ListeningModesPlugin
         Adaptive = 4,
     }
 
+    // Levels such as "80%", or null when not reported. Main is for models with one battery, such as AirPods Max.
+    internal sealed record Battery(String Left, String Right, String Case, String Main)
+    {
+        public override String ToString() =>
+            (this.Left ?? this.Right) == null
+                ? this.Main
+                : $"L {this.Left ?? "–"} R {this.Right ?? "–"}" + (this.Case == null ? "" : $"{Environment.NewLine}Case {this.Case}");
+    }
+
     // "lstm" (current mode) and "lsms" (supported modes mask) are published in CoreAudio by Apple's
     // Bluetooth driver but are missing from the public SDK. If a macOS update removes them,
-    // everything here behaves as if no AirPods were connected.
+    // the listening mode actions stop working.
     internal static class AirPods
     {
         private const String ModeSelector = "lstm";
         private const String SupportSelector = "lsms";
         private const UInt32 TransportBluetooth = 0x626C7565; // blue
 
+        // "iaap" marks Apple audio devices, including the ones without listening modes.
+        private static Boolean IsAppleAudio(UInt32 id) =>
+            CoreAudio.Read(id, "tran", CoreAudio.ScopeGlobal) == TransportBluetooth
+            && CoreAudio.Read(id, "iaap", CoreAudio.ScopeGlobal) == 1;
+
         // Prefers the pair in use as output, in case more than one is connected.
         public static UInt32? FindOutput()
         {
-            var found = CoreAudio.Devices().Where(d => CoreAudio.Has(d, ModeSelector, CoreAudio.ScopeGlobal)).ToArray();
+            var found = CoreAudio.Devices().Where(d => IsAppleAudio(d) && CoreAudio.HasOutput(d)).ToArray();
             if (found.Length == 0)
             {
                 return null;
@@ -43,6 +57,10 @@ namespace Loupedeck.ListeningModesPlugin
             var raw = id.HasValue ? CoreAudio.Read(id.Value, ModeSelector, CoreAudio.ScopeGlobal) : null;
             return raw is >= 1 and <= 4 ? (ListeningMode)raw.Value : ListeningMode.Unknown;
         }
+
+        // True if the connected AirPods have a mode, among the given ones, to switch to.
+        public static Boolean CanSwitchTo(params ListeningMode[] modes) =>
+            FindOutput() is UInt32 id && modes.Any(m => m != GetMode() && Supports(id, m));
 
         public static Boolean SetMode(ListeningMode mode)
         {
@@ -86,13 +104,11 @@ namespace Loupedeck.ListeningModesPlugin
         public static Boolean UseAsOutput() =>
             FindOutput() is UInt32 id && CoreAudio.Write(CoreAudio.SystemObject, "dOut", CoreAudio.ScopeGlobal, id);
 
-        // The microphone is a separate device: Bluetooth, with input mute and Apple's ear detection.
+        // The microphone is a separate device: an Apple audio device with input mute.
         private static UInt32? FindMicrophone()
         {
             var mics = CoreAudio.Devices().Where(d =>
-                CoreAudio.Read(d, "tran", CoreAudio.ScopeGlobal) == TransportBluetooth
-                && CoreAudio.Has(d, "iede", CoreAudio.ScopeGlobal)
-                && CoreAudio.Has(d, "mute", CoreAudio.ScopeInput)).ToArray();
+                IsAppleAudio(d) && CoreAudio.Has(d, "mute", CoreAudio.ScopeInput)).ToArray();
             if (mics.Length == 0)
             {
                 return null;
@@ -113,7 +129,7 @@ namespace Loupedeck.ListeningModesPlugin
             && CoreAudio.Write(id, "mute", CoreAudio.ScopeInput, muted == 0 ? 1u : 0u);
 
         // Slow (starts a process): do not call on the UI thread.
-        public static (String Left, String Right, String Case)? ReadBattery()
+        public static Battery ReadBattery()
         {
             var info = new ProcessStartInfo("/usr/sbin/system_profiler", "-json SPBluetoothDataType")
             {
@@ -123,7 +139,11 @@ namespace Loupedeck.ListeningModesPlugin
             using var process = Process.Start(info);
             var json = process.StandardOutput.ReadToEnd();
             process.WaitForExit();
+            return ParseBattery(json);
+        }
 
+        internal static Battery ParseBattery(String json)
+        {
             using var doc = JsonDocument.Parse(json);
             foreach (var section in doc.RootElement.GetProperty("SPBluetoothDataType").EnumerateArray())
             {
@@ -133,11 +153,20 @@ namespace Loupedeck.ListeningModesPlugin
                 }
                 foreach (var device in devices.EnumerateArray().SelectMany(d => d.EnumerateObject()))
                 {
-                    var left = Text(device.Value, "device_batteryLevelLeft");
-                    var right = Text(device.Value, "device_batteryLevelRight");
-                    if (Text(device.Value, "device_vendorID") == "0x004C" && (left ?? right) != null)
+                    // Mice and keyboards also report a single level.
+                    if (Text(device.Value, "device_vendorID") != "0x004C"
+                        || Text(device.Value, "device_minorType") is not ("Headphones" or "Headset"))
                     {
-                        return (left ?? "–", right ?? "–", Text(device.Value, "device_batteryLevelCase") ?? "–");
+                        continue;
+                    }
+                    var battery = new Battery(
+                        Text(device.Value, "device_batteryLevelLeft"),
+                        Text(device.Value, "device_batteryLevelRight"),
+                        Text(device.Value, "device_batteryLevelCase"),
+                        Text(device.Value, "device_batteryLevelMain"));
+                    if ((battery.Left ?? battery.Right ?? battery.Main) != null)
+                    {
+                        return battery;
                     }
                 }
             }
