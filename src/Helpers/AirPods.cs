@@ -35,6 +35,8 @@ namespace Loupedeck.ListeningModesPlugin
             return current.HasValue && found.Contains(current.Value) ? current.Value : found[0];
         }
 
+        public static Boolean IsConnected() => FindOutput().HasValue;
+
         public static ListeningMode GetMode()
         {
             var id = FindOutput();

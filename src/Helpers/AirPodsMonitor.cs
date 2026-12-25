@@ -11,6 +11,7 @@ namespace Loupedeck.ListeningModesPlugin
 
         public static event Action Changed;
 
+        public static Boolean Connected { get; private set; }
         public static ListeningMode Mode { get; private set; }
         public static Boolean? MicrophoneMuted { get; private set; }
         public static Boolean IsOutput { get; private set; }
@@ -43,12 +44,12 @@ namespace Loupedeck.ListeningModesPlugin
             {
                 lock (Gate)
                 {
-                    var (mode, muted, output) = (AirPods.GetMode(), AirPods.IsMicrophoneMuted(), AirPods.IsOutput());
-                    if (mode == Mode && muted == MicrophoneMuted && output == IsOutput)
+                    var (connected, mode, muted, output) = (AirPods.IsConnected(), AirPods.GetMode(), AirPods.IsMicrophoneMuted(), AirPods.IsOutput());
+                    if (connected == Connected && mode == Mode && muted == MicrophoneMuted && output == IsOutput)
                     {
                         return;
                     }
-                    (Mode, MicrophoneMuted, IsOutput) = (mode, muted, output);
+                    (Connected, Mode, MicrophoneMuted, IsOutput) = (connected, mode, muted, output);
                 }
                 Changed?.Invoke();
             }

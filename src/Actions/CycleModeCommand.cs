@@ -48,11 +48,11 @@ namespace Loupedeck.ListeningModesPlugin
                 ListeningMode.Transparency => "Mode: Transparency",
                 ListeningMode.Adaptive => "Mode: Adaptive",
                 ListeningMode.Off => "Mode: Off",
-                _ => "Switch Listening Mode",
+                _ => AirPodsMonitor.Connected ? "Switch Listening Mode" : "Switch Mode (not connected)",
             };
 
         protected override BitmapImage GetCommandImage(String actionParameter, PluginImageSize imageSize) =>
-            PluginResources.ReadIcon(AirPodsMonitor.Mode switch
+            PluginResources.ReadStateIcon(AirPodsMonitor.Mode switch
             {
                 ListeningMode.NoiseCancellation => "mode-anc",
                 ListeningMode.Transparency => "mode-transparency",

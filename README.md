@@ -14,6 +14,7 @@ Independent project, not affiliated with or endorsed by Apple or Logitech. AirPo
 - **Battery**: left, right and case; click to refresh
 
 Icons change with the state: current mode, muted microphone, active output and battery level.
+Without AirPods connected, every action shows crossed-out headphones.
 
 ## Requirements
 

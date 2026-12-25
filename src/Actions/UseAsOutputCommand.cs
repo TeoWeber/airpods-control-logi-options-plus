@@ -12,9 +12,9 @@ namespace Loupedeck.ListeningModesPlugin
         protected override void RunCommand(String actionParameter) => AirPodsMonitor.Report("Listen on AirPods", AirPods.UseAsOutput());
 
         protected override String GetCommandDisplayName(String actionParameter, PluginImageSize imageSize) =>
-            (AirPodsMonitor.IsOutput ? "✓ " : "") + "Listen on AirPods";
+            (AirPodsMonitor.IsOutput ? "✓ " : "") + "Listen on AirPods" + (AirPodsMonitor.Connected ? "" : " (not connected)");
 
         protected override BitmapImage GetCommandImage(String actionParameter, PluginImageSize imageSize) =>
-            PluginResources.ReadIcon(AirPodsMonitor.IsOutput ? "output-active" : "output");
+            PluginResources.ReadStateIcon(AirPodsMonitor.IsOutput ? "output-active" : "output");
     }
 }

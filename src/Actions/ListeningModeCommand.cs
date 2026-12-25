@@ -40,12 +40,12 @@ namespace Loupedeck.ListeningModesPlugin
 
         protected override String GetCommandDisplayName(String actionParameter, PluginImageSize imageSize) =>
             actionParameter != null && Modes.TryGetValue(actionParameter, out var m)
-                ? (AirPodsMonitor.Mode == m.Mode ? "✓ " : "") + m.Name
+                ? (AirPodsMonitor.Mode == m.Mode ? "✓ " : "") + m.Name + (AirPodsMonitor.Connected ? "" : " (not connected)")
                 : "Listening Mode";
 
         protected override BitmapImage GetCommandImage(String actionParameter, PluginImageSize imageSize) =>
             actionParameter != null && Modes.TryGetValue(actionParameter, out var m)
-                ? PluginResources.ReadIcon($"mode-{actionParameter}{(AirPodsMonitor.Mode == m.Mode ? "-active" : "")}")
-                : PluginResources.ReadIcon("mode-unknown");
+                ? PluginResources.ReadStateIcon($"mode-{actionParameter}{(AirPodsMonitor.Mode == m.Mode ? "-active" : "")}")
+                : PluginResources.ReadStateIcon("mode-unknown");
     }
 }

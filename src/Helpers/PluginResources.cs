@@ -55,6 +55,10 @@ namespace Loupedeck.ListeningModesPlugin
         public static BitmapImage ReadIcon(String name) =>
             BitmapImage.FromResource(PluginResources._assembly, $"Loupedeck.ListeningModesPlugin.Icons.{name}.svg");
 
+        // Without AirPods every action shows the same icon, so that it is clear why it does nothing.
+        public static BitmapImage ReadStateIcon(String name) =>
+            PluginResources.ReadIcon(AirPodsMonitor.Connected ? name : "disconnected");
+
         // Extracts the specified resource file to the given file path in the file system.
         // Throws `FileNotFoundException` if the resource file is not found, or a system exception if the output file cannot be written.
         public static void ExtractFile(String resourceName, String filePathName)

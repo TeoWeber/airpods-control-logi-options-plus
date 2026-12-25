@@ -9,6 +9,7 @@ namespace Loupedeck.ListeningModesPlugin
     {
         private Timer _timer;
         private Int32 _busy;
+        private Boolean _wasConnected;
         private String _text = "Battery";
         private String _icon = "battery-empty";
 
@@ -19,22 +20,36 @@ namespace Loupedeck.ListeningModesPlugin
 
         protected override Boolean OnLoad()
         {
+            AirPodsMonitor.Changed += this.OnStateChanged;
             this._timer = new Timer(_ => this.Update(), null, TimeSpan.Zero, TimeSpan.FromMinutes(5));
             return true;
         }
 
         protected override Boolean OnUnload()
         {
+            AirPodsMonitor.Changed -= this.OnStateChanged;
             this._timer?.Dispose();
             return true;
         }
 
         protected override void RunCommand(String actionParameter) => Task.Run(this.Update);
 
-        protected override String GetCommandDisplayName(String actionParameter, PluginImageSize imageSize) => this._text;
+        protected override String GetCommandDisplayName(String actionParameter, PluginImageSize imageSize) =>
+            AirPodsMonitor.Connected ? this._text : "Battery (not connected)";
 
         protected override BitmapImage GetCommandImage(String actionParameter, PluginImageSize imageSize) =>
-            PluginResources.ReadIcon(this._icon);
+            PluginResources.ReadStateIcon(this._icon);
+
+        // Shows a connection or disconnection right away instead of waiting for the timer.
+        private void OnStateChanged()
+        {
+            if (AirPodsMonitor.Connected != this._wasConnected)
+            {
+                this._wasConnected = AirPodsMonitor.Connected;
+                this.ActionImageChanged();
+                Task.Run(this.Update);
+            }
+        }
 
         // Follows the earbud with the lowest charge.
         private static String IconFor(params String[] levels)
