@@ -35,7 +35,7 @@ the Switch Listening Mode group. Add the one you want to the ring.
 
 **An action does nothing.** Check that the AirPods are connected to this Mac and that the model has that mode.
 
-**The mode does not change and the action says "Wear both AirPods".** macOS refuses some modes, such as
+**The mode does not change and a notification says "Wear both AirPods".** macOS refuses some modes, such as
 Noise Cancellation, while an AirPod is out of the ear. Wear both, or allow noise cancellation with one
 AirPod in the Accessibility settings.
 
