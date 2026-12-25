@@ -10,10 +10,9 @@ Independent project, not affiliated with or endorsed by Apple or Logitech. AirPo
 - **Listening Mode**: Noise Cancellation, Adaptive or Transparency (one action each)
 - **Switch Listening Mode**: switches between the modes of the cycle you pick (ANC / Transparency, ANC / Adaptive, Adaptive / Transparency or all three)
 - **Mute Microphone**: mutes or unmutes the AirPods microphone
-- **Listen on AirPods**: makes the connected AirPods the sound output of the Mac
 - **Battery**: left, right and case; click to refresh
 
-Icons change with the state: current mode, muted microphone, active output and battery level.
+Icons change with the state: current mode, muted microphone and battery level.
 Without AirPods connected, every action shows headphones with an X.
 
 ## Requirements
@@ -27,7 +26,7 @@ Without AirPods connected, every action shows headphones with an X.
 The plugin asks macOS what the connected AirPods support. Except for AirPods Pro 3, this is what to
 expect, not a test result. Reports about other models are welcome in the issues.
 
-| Model | Listening modes | Microphone, output and battery |
+| Model | Listening modes | Microphone and battery |
 |---|---|---|
 | AirPods Pro 3 | All (tested) | Yes (tested) |
 | AirPods Pro 2, AirPods 4 with ANC | All | Yes |

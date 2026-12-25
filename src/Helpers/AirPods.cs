@@ -102,12 +102,6 @@ namespace Loupedeck.ListeningModesPlugin
             return false;
         }
 
-        public static Boolean IsOutput() =>
-            FindOutput() is UInt32 id && Audio.Read(CoreAudio.SystemObject, "dOut", CoreAudio.ScopeGlobal) == id;
-
-        public static Boolean UseAsOutput() =>
-            FindOutput() is UInt32 id && Audio.Write(CoreAudio.SystemObject, "dOut", CoreAudio.ScopeGlobal, id);
-
         // The microphone is a separate device: an Apple audio device with input mute.
         private static UInt32? FindMicrophone()
         {

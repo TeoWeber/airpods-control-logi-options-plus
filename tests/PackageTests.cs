@@ -36,7 +36,6 @@ namespace Loupedeck.ListeningModesPlugin.Tests
                 "Loupedeck.ListeningModesPlugin.ListeningModeCommand___anc",
                 "Loupedeck.ListeningModesPlugin.ListeningModeCommand___transparency",
                 "Loupedeck.ListeningModesPlugin.MicrophoneCommand",
-                "Loupedeck.ListeningModesPlugin.UseAsOutputCommand",
             }, ids.Order(StringComparer.Ordinal));
         }
 

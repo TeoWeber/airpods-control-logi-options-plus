@@ -12,7 +12,7 @@ name: ListeningModes
 displayName: Listening Modes for AirPods
 
 # Short description of the plugin.
-description: Switch AirPods listening modes, mute the mic, choose the sound output and check the battery from your Mac.
+description: Switch AirPods listening modes, mute the mic and check the battery from your Mac.
 
 # Name of the plugin library file.
 pluginFileName: ListeningModesPlugin.dll

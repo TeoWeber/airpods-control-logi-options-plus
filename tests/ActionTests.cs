@@ -78,23 +78,11 @@ namespace Loupedeck.ListeningModesPlugin.Tests
         }
 
         [Fact]
-        public void OutputIsMarkedWhenInUse()
-        {
-            this.Connect();
-            this.Mac.Set(CoreAudio.SystemObject, "dOut", FakeMac.Speakers);
-            AirPodsMonitor.Refresh();
-            var action = new UseAsOutputCommand();
-            Assert.Equal(("Listen on AirPods", "output"), (action.Text(), action.Icon()));
-            action.Click();
-            Assert.Equal(("✓ Listen on AirPods", "output-active"), (action.Text(), action.Icon()));
-        }
-
-        [Fact]
         public void WithoutAirPodsEveryActionSaysSo()
         {
             foreach (var action in new PluginDynamicCommand[]
             {
-                new CycleModeCommand(), new ListeningModeCommand(), new MicrophoneCommand(), new UseAsOutputCommand(), new BatteryCommand(),
+                new CycleModeCommand(), new ListeningModeCommand(), new MicrophoneCommand(), new BatteryCommand(),
             })
             {
                 foreach (var parameter in action.Parameters.Keys.DefaultIfEmpty(null))
@@ -211,7 +199,7 @@ namespace Loupedeck.ListeningModesPlugin.Tests
         public void LoadedActionsRedrawEveryParameterWhenTheStateChanges()
         {
             this.Connect(Transparency);
-            foreach (var action in new PluginDynamicCommand[] { new CycleModeCommand(), new ListeningModeCommand(), new MicrophoneCommand(), new UseAsOutputCommand() })
+            foreach (var action in new PluginDynamicCommand[] { new CycleModeCommand(), new ListeningModeCommand(), new MicrophoneCommand() })
             {
                 action.Load();
                 action.Redraws.Clear();
@@ -242,12 +230,9 @@ namespace Loupedeck.ListeningModesPlugin.Tests
                 this.Mac.Set(FakeMac.Mic, "mute", 1, CoreAudio.ScopeInput);
                 AirPodsMonitor.Refresh();
                 Assert.Equal(2, changes);
-                this.Mac.Set(CoreAudio.SystemObject, "dOut", FakeMac.Speakers);
-                AirPodsMonitor.Refresh();
-                Assert.Equal(3, changes);
                 this.Mac.Disconnect();
                 AirPodsMonitor.Refresh();
-                Assert.Equal(4, changes);
+                Assert.Equal(3, changes);
                 Assert.False(AirPodsMonitor.Connected);
             }
             finally

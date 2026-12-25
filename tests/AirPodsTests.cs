@@ -14,8 +14,6 @@ namespace Loupedeck.ListeningModesPlugin.Tests
             Assert.False(AirPods.CycleMode(new[] { NoiseCancellation, Transparency }));
             Assert.False(AirPods.CanSwitchTo(Transparency));
             Assert.False(AirPods.IsOneMissingFromEar());
-            Assert.False(AirPods.IsOutput());
-            Assert.False(AirPods.UseAsOutput());
             Assert.Null(AirPods.IsMicrophoneMuted());
             Assert.False(AirPods.ToggleMicrophone());
         }
@@ -138,7 +136,6 @@ namespace Loupedeck.ListeningModesPlugin.Tests
             Assert.False(AirPods.CanSwitchTo(NoiseCancellation, Transparency, Adaptive));
             Assert.False(AirPods.IsOneMissingFromEar());
             Assert.True(AirPods.ToggleMicrophone());
-            Assert.True(AirPods.UseAsOutput());
         }
 
         [Fact]
@@ -159,16 +156,6 @@ namespace Loupedeck.ListeningModesPlugin.Tests
             Assert.True(AirPods.ToggleMicrophone());
             Assert.False(AirPods.IsMicrophoneMuted());
             Assert.Equal(0u, this.Mac.Get(FakeMac.BuiltInMic, "mute", CoreAudio.ScopeInput));
-        }
-
-        [Fact]
-        public void UseAsOutputSwitchesFromTheSpeakers()
-        {
-            this.Connect();
-            this.Mac.Set(CoreAudio.SystemObject, "dOut", FakeMac.Speakers);
-            Assert.False(AirPods.IsOutput());
-            Assert.True(AirPods.UseAsOutput());
-            Assert.True(AirPods.IsOutput());
         }
     }
 
