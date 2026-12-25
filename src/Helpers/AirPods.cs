@@ -32,20 +32,24 @@ namespace Loupedeck.ListeningModesPlugin
         private const String SupportSelector = "lsms";
         private const UInt32 TransportBluetooth = 0x626C7565; // blue
 
+        // Replaced in the tests.
+        internal static IAudio Audio { get; set; } = new CoreAudio();
+        internal static Func<String> BatterySource { get; set; } = RunSystemProfiler;
+
         // "iaap" marks Apple audio devices, including the ones without listening modes.
         private static Boolean IsAppleAudio(UInt32 id) =>
-            CoreAudio.Read(id, "tran", CoreAudio.ScopeGlobal) == TransportBluetooth
-            && CoreAudio.Read(id, "iaap", CoreAudio.ScopeGlobal) == 1;
+            Audio.Read(id, "tran", CoreAudio.ScopeGlobal) == TransportBluetooth
+            && Audio.Read(id, "iaap", CoreAudio.ScopeGlobal) == 1;
 
         // Prefers the pair in use as output, in case more than one is connected.
         public static UInt32? FindOutput()
         {
-            var found = CoreAudio.Devices().Where(d => IsAppleAudio(d) && CoreAudio.HasOutput(d)).ToArray();
+            var found = Audio.Devices().Where(d => IsAppleAudio(d) && Audio.HasOutput(d)).ToArray();
             if (found.Length == 0)
             {
                 return null;
             }
-            var current = CoreAudio.Read(CoreAudio.SystemObject, "dOut", CoreAudio.ScopeGlobal);
+            var current = Audio.Read(CoreAudio.SystemObject, "dOut", CoreAudio.ScopeGlobal);
             return current.HasValue && found.Contains(current.Value) ? current.Value : found[0];
         }
 
@@ -54,7 +58,7 @@ namespace Loupedeck.ListeningModesPlugin
         public static ListeningMode GetMode()
         {
             var id = FindOutput();
-            var raw = id.HasValue ? CoreAudio.Read(id.Value, ModeSelector, CoreAudio.ScopeGlobal) : null;
+            var raw = id.HasValue ? Audio.Read(id.Value, ModeSelector, CoreAudio.ScopeGlobal) : null;
             return raw is >= 1 and <= 4 ? (ListeningMode)raw.Value : ListeningMode.Unknown;
         }
 
@@ -66,14 +70,14 @@ namespace Loupedeck.ListeningModesPlugin
         {
             var id = FindOutput();
             return id.HasValue && Supports(id.Value, mode)
-                && CoreAudio.Write(id.Value, ModeSelector, CoreAudio.ScopeGlobal, (UInt32)mode);
+                && Audio.Write(id.Value, ModeSelector, CoreAudio.ScopeGlobal, (UInt32)mode);
         }
 
         // macOS refuses some modes, such as noise cancellation, unless both AirPods are in the ears.
         // "iesb" holds the state of each one: 1 = in ear, 2 = out of ear, 3 = in case.
         public static Boolean IsOneMissingFromEar() =>
             FindOutput() is UInt32 id
-            && CoreAudio.ReadPair(id, "iesb", CoreAudio.ScopeGlobal) is var (first, second)
+            && Audio.ReadPair(id, "iesb", CoreAudio.ScopeGlobal) is var (first, second)
             && (first != 1 || second != 1);
 
         // Goes to the next of the given modes, or to the first one if the current mode is not among them.
@@ -99,37 +103,39 @@ namespace Loupedeck.ListeningModesPlugin
         }
 
         public static Boolean IsOutput() =>
-            FindOutput() is UInt32 id && CoreAudio.Read(CoreAudio.SystemObject, "dOut", CoreAudio.ScopeGlobal) == id;
+            FindOutput() is UInt32 id && Audio.Read(CoreAudio.SystemObject, "dOut", CoreAudio.ScopeGlobal) == id;
 
         public static Boolean UseAsOutput() =>
-            FindOutput() is UInt32 id && CoreAudio.Write(CoreAudio.SystemObject, "dOut", CoreAudio.ScopeGlobal, id);
+            FindOutput() is UInt32 id && Audio.Write(CoreAudio.SystemObject, "dOut", CoreAudio.ScopeGlobal, id);
 
         // The microphone is a separate device: an Apple audio device with input mute.
         private static UInt32? FindMicrophone()
         {
-            var mics = CoreAudio.Devices().Where(d =>
-                IsAppleAudio(d) && CoreAudio.Has(d, "mute", CoreAudio.ScopeInput)).ToArray();
+            var mics = Audio.Devices().Where(d =>
+                IsAppleAudio(d) && Audio.Has(d, "mute", CoreAudio.ScopeInput)).ToArray();
             if (mics.Length == 0)
             {
                 return null;
             }
-            var current = CoreAudio.Read(CoreAudio.SystemObject, "dIn ", CoreAudio.ScopeGlobal);
+            var current = Audio.Read(CoreAudio.SystemObject, "dIn ", CoreAudio.ScopeGlobal);
             return current.HasValue && mics.Contains(current.Value) ? current.Value : mics[0];
         }
 
         public static Boolean? IsMicrophoneMuted()
         {
-            var raw = FindMicrophone() is UInt32 id ? CoreAudio.Read(id, "mute", CoreAudio.ScopeInput) : null;
+            var raw = FindMicrophone() is UInt32 id ? Audio.Read(id, "mute", CoreAudio.ScopeInput) : null;
             return raw.HasValue ? raw.Value != 0 : null;
         }
 
         public static Boolean ToggleMicrophone() =>
             FindMicrophone() is UInt32 id
-            && CoreAudio.Read(id, "mute", CoreAudio.ScopeInput) is UInt32 muted
-            && CoreAudio.Write(id, "mute", CoreAudio.ScopeInput, muted == 0 ? 1u : 0u);
+            && Audio.Read(id, "mute", CoreAudio.ScopeInput) is UInt32 muted
+            && Audio.Write(id, "mute", CoreAudio.ScopeInput, muted == 0 ? 1u : 0u);
 
         // Slow (starts a process): do not call on the UI thread.
-        public static Battery ReadBattery()
+        public static Battery ReadBattery() => ParseBattery(BatterySource());
+
+        private static String RunSystemProfiler()
         {
             var info = new ProcessStartInfo("/usr/sbin/system_profiler", "-json SPBluetoothDataType")
             {
@@ -139,7 +145,7 @@ namespace Loupedeck.ListeningModesPlugin
             using var process = Process.Start(info);
             var json = process.StandardOutput.ReadToEnd();
             process.WaitForExit();
-            return ParseBattery(json);
+            return json;
         }
 
         internal static Battery ParseBattery(String json)
@@ -178,7 +184,7 @@ namespace Loupedeck.ListeningModesPlugin
         // "lsms" bits: 1 = noise cancellation, 2 = transparency, 4 = adaptive.
         private static Boolean Supports(UInt32 id, ListeningMode mode)
         {
-            var mask = CoreAudio.Read(id, SupportSelector, CoreAudio.ScopeGlobal) ?? 0;
+            var mask = Audio.Read(id, SupportSelector, CoreAudio.ScopeGlobal) ?? 0;
             return mode switch
             {
                 ListeningMode.NoiseCancellation => (mask & 1) != 0,

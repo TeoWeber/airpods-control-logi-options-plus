@@ -10,7 +10,12 @@ namespace Loupedeck.ListeningModesPlugin
         private const String Script =
             "on run argv\ndisplay notification (item 2 of argv) with title (item 1 of argv)\nend run";
 
-        public static void Show(String title, String message) => Task.Run(() =>
+        // Replaced in the tests.
+        internal static Action<String, String> Sender { get; set; } = Send;
+
+        public static void Show(String title, String message) => Sender(title, message);
+
+        private static void Send(String title, String message) => Task.Run(() =>
         {
             try
             {

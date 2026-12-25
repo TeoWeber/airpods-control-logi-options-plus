@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Compiles the plugin sources against LogiApiStubs.cs instead of referencing the plugin project,
+       because building that project reloads the plugin in Logi Options+. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Loupedeck.ListeningModesPlugin.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <!-- `dotnet test` fails if the tests stop covering the plugin code. -->
+  <PropertyGroup>
+    <CollectCoverage>true</CollectCoverage>
+    <IncludeTestAssembly>true</IncludeTestAssembly>
+    <ExcludeByFile>**/tests/**</ExcludeByFile>
+    <CoverletOutput>$(MSBuildThisFileDirectory)obj/coverage/</CoverletOutput>
+    <Threshold>85</Threshold>
+    <ThresholdType>line</ThresholdType>
+    <ThresholdStat>total</ThresholdStat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../src/**/*.cs" Exclude="../src/ListeningModesApplication.cs" LinkBase="Plugin" />
+    <EmbeddedResource Include="../src/Icons/*.svg" LogicalName="Loupedeck.ListeningModesPlugin.Icons.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.msbuild" Version="10.1.1" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

@@ -68,6 +68,23 @@ logiplugintool verify ./bin/ListeningModes_1_0.lplug4
 The `.link` file points to `bin/Release`, so keep that folder while using a development build.
 `dotnet clean -c Release` removes the plugin.
 
+## Tests
+
+```sh
+dotnet test tests
+```
+
+They use a simulated Mac and a stand-in for the Logi API, so they need no AirPods and do not reload the
+plugin. The command also fails if less than 85% of the plugin lines are covered. GitHub runs them on every
+push and pull request, and builds the plugin with the real API.
+
+To check real AirPods, for example after a macOS update, wear both and run the command below. It changes
+the mode and the microphone for a few seconds and then restores them.
+
+```sh
+AIRPODS_TESTS=1 dotnet test tests -p:CollectCoverage=false --filter RealAirPods --logger "console;verbosity=detailed"
+```
+
 ## Limitations
 
 - Listening modes use `lstm` and `lsms`, CoreAudio properties that Apple does not document.

@@ -71,7 +71,7 @@ namespace Loupedeck.ListeningModesPlugin
             };
         }
 
-        private void Update()
+        internal void Update()
         {
             if (Interlocked.Exchange(ref this._busy, 1) == 1)
             {

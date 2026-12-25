@@ -16,6 +16,13 @@
       "problemMatcher": "$msCompile"
     },
     {
+      "label": "Test",
+      "type": "shell",
+      "command": "dotnet test tests",
+      "group": "test",
+      "problemMatcher": "$msCompile"
+    },
+    {
       "label": "Package Plugin",
       "type": "shell",
       "command": "logiplugintool pack ./bin/Release ./ListeningModes.lplug4",
