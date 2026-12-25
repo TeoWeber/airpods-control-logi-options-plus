@@ -52,6 +52,19 @@ namespace Loupedeck.ListeningModesPlugin
             return AudioObjectGetPropertyData(id, ref a, 0, IntPtr.Zero, ref size, data) == 0 && size == 4 ? data[0] : null;
         }
 
+        // Reads a property made of two values.
+        public static (UInt32 First, UInt32 Second)? ReadPair(UInt32 id, String selector, UInt32 scope)
+        {
+            if (!Has(id, selector, scope))
+            {
+                return null;
+            }
+            var a = Make(selector, scope);
+            var data = new UInt32[2];
+            UInt32 size = 8;
+            return AudioObjectGetPropertyData(id, ref a, 0, IntPtr.Zero, ref size, data) == 0 && size == 8 ? (data[0], data[1]) : null;
+        }
+
         public static Boolean Write(UInt32 id, String selector, UInt32 scope, UInt32 value)
         {
             if (!Has(id, selector, scope))

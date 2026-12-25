@@ -33,7 +33,7 @@ namespace Loupedeck.ListeningModesPlugin
             }
             else
             {
-                PluginLog.Warning($"{action}: failed (AirPods not connected or feature not supported)");
+                PluginLog.Warning($"{action}: failed (AirPods not connected, or refused by macOS)");
             }
             Refresh();
         }

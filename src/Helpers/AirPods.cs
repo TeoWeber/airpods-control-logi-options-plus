@@ -51,7 +51,15 @@ namespace Loupedeck.ListeningModesPlugin
                 && CoreAudio.Write(id.Value, ModeSelector, CoreAudio.ScopeGlobal, (UInt32)mode);
         }
 
+        // macOS refuses some modes, such as noise cancellation, unless both AirPods are in the ears.
+        // "iesb" holds the state of each one: 1 = in ear, 2 = out of ear, 3 = in case.
+        public static Boolean IsOneMissingFromEar() =>
+            FindOutput() is UInt32 id
+            && CoreAudio.ReadPair(id, "iesb", CoreAudio.ScopeGlobal) is var (first, second)
+            && (first != 1 || second != 1);
+
         // Goes to the next of the given modes, or to the first one if the current mode is not among them.
+        // Skips the modes that macOS refuses at the moment.
         public static Boolean CycleMode(ListeningMode[] cycle)
         {
             var id = FindOutput();
@@ -60,7 +68,16 @@ namespace Loupedeck.ListeningModesPlugin
                 return false;
             }
             var modes = cycle.Where(m => Supports(id.Value, m)).ToArray();
-            return modes.Length > 0 && SetMode(modes[(Array.IndexOf(modes, GetMode()) + 1) % modes.Length]);
+            var current = Array.IndexOf(modes, GetMode());
+            for (var step = 1; step <= modes.Length; step++)
+            {
+                var next = (current + step) % modes.Length;
+                if (next != current && SetMode(modes[next]))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public static Boolean IsOutput() =>

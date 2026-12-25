@@ -38,11 +38,11 @@ namespace Loupedeck.ListeningModesPlugin
         protected override void RunCommand(String actionParameter)
         {
             var (name, modes) = actionParameter != null && Cycles.TryGetValue(actionParameter, out var cycle) ? cycle : Cycles[DefaultCycle];
-            AirPodsMonitor.Report($"Switch mode ({name})", AirPods.CycleMode(modes));
+            this.ReportMode($"Switch mode ({name})", AirPods.CycleMode(modes), actionParameter);
         }
 
         protected override String GetCommandDisplayName(String actionParameter, PluginImageSize imageSize) =>
-            AirPodsMonitor.Mode switch
+            this.HasNotice(actionParameter) ? this.Notice : AirPodsMonitor.Mode switch
             {
                 ListeningMode.NoiseCancellation => "Mode: ANC",
                 ListeningMode.Transparency => "Mode: Transparency",
@@ -52,7 +52,7 @@ namespace Loupedeck.ListeningModesPlugin
             };
 
         protected override BitmapImage GetCommandImage(String actionParameter, PluginImageSize imageSize) =>
-            PluginResources.ReadStateIcon(AirPodsMonitor.Mode switch
+            PluginResources.ReadStateIcon(this.HasNotice(actionParameter) ? "wear-both" : AirPodsMonitor.Mode switch
             {
                 ListeningMode.NoiseCancellation => "mode-anc",
                 ListeningMode.Transparency => "mode-transparency",
